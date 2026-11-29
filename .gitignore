@@ -220,3 +220,4 @@ __marimo__/
 .streamlit/secrets.toml
 /.vs/
 /data/MOT17-05-FRCNN/img1/
+/results/
