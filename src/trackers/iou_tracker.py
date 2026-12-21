@@ -1,13 +1,16 @@
 
+
 from scipy.optimize import linear_sum_assignment
 from .iou_utils import compute_iou_matrix
 
 
 def match_detections(current_boxes, track_boxes, iou_threshold=0.3):
+
     if len(current_boxes) == 0 or len(track_boxes) == 0:
         return []
 
     iou_matrix = compute_iou_matrix(current_boxes, track_boxes)
+
     det_indices, track_indices = linear_sum_assignment(-iou_matrix)
 
     matches = []
@@ -22,10 +25,10 @@ def match_detections(current_boxes, track_boxes, iou_threshold=0.3):
 
 class IoUTracker:
 
-    def __init__(self, iou_threshold=0.3, max_missing=1):
+    def __init__(self):
 
-        self.iou_threshold = iou_threshold
-        self.max_missing = max_missing
+        self.iou_threshold = 0.3
+        self.max_missing = 1
 
         self.tracks = {}
         self.next_track_id = 1

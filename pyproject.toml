@@ -1,0 +1,50 @@
+
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "boss-gruppo24-trackers"
+version = "0.3.0"
+description = "Libreria Multi-Object Tracking del progetto BOSS - Gruppo 24"
+readme = "README.md"
+requires-python = ">=3.11"
+
+dependencies = [
+    "numpy>=1.24,<3",
+    "scipy>=1.10,<2",
+    "opencv-python>=4.8,<5",
+    "deep-sort-realtime>=1.3.2,<2",
+    "ultralytics>=8.3,<9",
+    "torch>=2.6",
+    "torchvision>=0.21",
+    "setuptools>=68,<81"
+]
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+py-modules = [
+    "tracking_strategy",
+    "tracking_strategies",
+    "tracking_context",
+    "tracking_observers",
+    "detection_adapters",
+    "read_mot17",
+    "detect_yolov8n"
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+include = [
+    "trackers",
+    "trackers.*",
+    "decorators",
+    "decorators.*"
+]
+
+namespaces = false
+
+[tool.setuptools.package-data]
+trackers = ["weights/*.pt", "weights/*.txt"]

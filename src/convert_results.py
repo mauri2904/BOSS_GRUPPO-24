@@ -1,59 +1,60 @@
 
 
+
 from pathlib import Path
-import json
-import sys
 import csv
+import json
 
 
-input_path = Path(sys.argv[1])
-
-output_dir = Path("results") / "iou"
-output_dir.mkdir(parents=True, exist_ok=True)
-
-source_id = input_path.parent.name
-
-output_path = output_dir / f"{source_id}.txt"
+PROJECT_DIR = Path(__file__).resolve().parent.parent
 
 
-with open(input_path, "r", encoding="utf-8") as input_file, \
-     open(output_path, "w", encoding="utf-8", newline="") as output_file:
+def convert_results(input_path, tracker_name, sequence_name):
 
-    writer = csv.writer(output_file)
+    input_path = Path(input_path)
 
-    for line in input_file:
+    output_dir = PROJECT_DIR / "results" / tracker_name
+    output_dir.mkdir(parents=True, exist_ok=True)
 
-        if not line.strip():
-            continue
+    output_path = output_dir / f"{sequence_name}.txt"
 
-        frame_data = json.loads(line)
+    with input_path.open("r", encoding="utf-8") as input_file, \
+         output_path.open("w", encoding="utf-8", newline="") as output_file:
 
-        frame = frame_data["frame_idx"] + 1
+        writer = csv.writer(output_file)
 
-        for detection in frame_data["detections"]:
+        for line in input_file:
 
-            x1, y1, x2, y2 = detection["bbox_xyxy"]
+            if not line.strip():
+                continue
 
-            width = x2 - x1
-            height = y2 - y1
+            frame_data = json.loads(line)
 
-            track_id = detection["track_id"]
-            score = detection["score"]
+            frame = int(frame_data["frame_idx"]) + 1
 
-            writer.writerow([
-                frame,
-                track_id,
-                x1,
-                y1,
-                width,
-                height,
-                score,
-                -1,
-                -1,
-                -1
-            ])
+            for detection in frame_data["detections"]:
 
+                x1, y1, x2, y2 = map(
+                    float, detection["bbox_xyxy"]
+                )
 
-print("Conversion completed!")
-print("File created:", output_path)
+                width = x2 - x1
+                height = y2 - y1
 
+                if width <= 0 or height <= 0:
+                    continue
+
+                writer.writerow([
+                    frame,
+                    int(detection["track_id"]),
+                    x1,
+                    y1,
+                    width,
+                    height,
+                    float(detection["score"]),
+                    -1,
+                    -1,
+                    -1
+                ])
+
+    return output_path
